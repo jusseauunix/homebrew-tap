@@ -1,43 +1,21 @@
-# Gemini Patcher — Homebrew
+# Homebrew tap for Gemini Patcher
 
-Установка / Install:
+Gemini Patcher 1.1.0 builds locally on Apple Silicon Macs with macOS 15 or newer. Xcode Command Line Tools are required; Homebrew installs Python 3.14. A previous Antigravity patch or local DNS relay is not required.
 
 ```sh
 brew install jusseauunix/tap/gemini-patcher
-```
-
-Открыть приложение / Open the app:
-
-```sh
 gemini-patcher
 ```
 
-Проверить, применить или снять патч / Check, apply or remove the patch:
+To upgrade:
 
 ```sh
-gemini-patcher status
-gemini-patcher apply
-gemini-patcher undo
+brew update
+brew upgrade jusseauunix/tap/gemini-patcher
 ```
 
-Требуется macOS 15+, Apple Silicon и инструменты разработчика Apple со Swift.
-Homebrew собирает приложение локально из исходников, устанавливает приложение
-в свою папку `libexec` и добавляет команду в `bin`. При установке Homebrew
-не меняет DNS и не запрашивает пароль администратора. Пароль требуется только
-для явного применения или снятия DNS-правила.
+Installation does not change networking. Apply the patch separately in the app, then restart Gemini and Antigravity and verify a model reply without VPN.
 
-Requires macOS 15+, Apple Silicon, and Apple developer tools providing Swift.
-Homebrew builds the app locally from source, places it in its own `libexec`
-directory, and installs the command in `bin`. Installation does not change DNS
-or ask for administrator authorization. Applying or removing the DNS rule is
-an explicit action that requires administrator authorization.
+Commands: `gemini-patcher status`, `gemini-patcher apply`, `gemini-patcher undo`. Apply/undo request administrator authorization. Unknown or changed settings are preserved. Local status checks configuration; the external bypass endpoint can become unavailable.
 
-Патч использует уже установленную DNS-службу Antigravity Bypass Russia.
-Приложение Gemini не изменяется. Зелёный статус подтверждает локальную настройку
-и работу службы; доступность ответов Google проверяется в самом Gemini.
-
-The patch requires the existing Antigravity Bypass Russia DNS service. It does
-not modify Gemini. Green status confirms local configuration and service
-health; actual Google responses must be checked in Gemini.
-
-[Исходники и DMG / Source and DMG](https://github.com/jusseauunix/gemini-patcher)
+[Source and instructions](https://github.com/jusseauunix/gemini-patcher) · [Releases](https://github.com/jusseauunix/gemini-patcher/releases)

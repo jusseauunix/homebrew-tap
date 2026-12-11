@@ -1,18 +1,21 @@
 class GeminiPatcher < Formula
-  desc "Restore the native Gemini API DNS route"
+  desc "Restore native Gemini and Antigravity API routes on macOS"
   homepage "https://github.com/jusseauunix/gemini-patcher"
-  url "https://github.com/jusseauunix/gemini-patcher/releases/download/v1.0.0/Gemini-Patcher-source.zip"
-  version "1.0.0"
-  sha256 "068e7926993a50988a4213556e47b1f60d511598b5b777638ebfaa97574ecfd4"
+  url "https://github.com/jusseauunix/gemini-patcher/archive/refs/tags/v1.1.0.tar.gz"
+  version "1.1.0"
+  sha256 "6a5bf673bd291aac75cd7b9edaf035f6488cbd61e10ded3dfd8c6b3cd04755ef"
   license "MIT"
 
   depends_on arch: :arm64
   depends_on macos: :sequoia
+  depends_on "python@3.14"
 
   def install
-    # Build on this Mac; do not install a downloaded ad-hoc executable.
+    # Build locally; no downloaded executable or privileged install action.
     system "/bin/bash", "build.sh"
     libexec.install "Gemini Patcher.app"
+    (pkgshare/"checks").install "test_backend.py", "gemini-patcher.sh",
+                              "recover-google-ai-macos.sh", "original-resolver.sh", "test_recovery.py"
     bin.mkpath
     (bin/"gemini-patcher").write <<~BASH
       #!/bin/bash
@@ -31,14 +34,17 @@ class GeminiPatcher < Formula
   def caveats
     <<~EOS
       Open the app: gemini-patcher
-      Check the patch: gemini-patcher status
-      Apply the patch: gemini-patcher apply
+      Check settings: gemini-patcher status
+      Apply routes: gemini-patcher apply
+      Restore saved settings: gemini-patcher undo
 
-      Requires the existing Antigravity Bypass Russia DNS service.
-      Installation does not change DNS. Applying/removing the patch asks for
-      administrator authorization. Gemini itself is not modified.
+      No local DNS relay or previous Antigravity patch is required.
+      Installation does not change networking. Apply/undo request administrator
+      authorization; app binaries, accounts, and TLS validation are unchanged.
+      Restart Gemini and Antigravity after applying, then verify a model reply.
+      Local status does not establish account access or every Google feature.
 
-      Optional Finder shortcut (run only if that path does not already exist):
+      Optional Finder shortcut (only if the destination does not already exist):
         ln -s "#{opt_libexec}/Gemini Patcher.app" ~/Applications/
     EOS
   end
@@ -47,5 +53,8 @@ class GeminiPatcher < Formula
     assert_match "Backend self-check OK", shell_output("#{bin}/gemini-patcher --self-check")
     app_binary = libexec/"Gemini Patcher.app/Contents/MacOS/GeminiPatcher"
     assert_match "self-check: OK", shell_output("#{app_binary.to_s.shellescape} --self-check")
+    system Formula["python@3.14"].opt_bin/"python3.14", pkgshare/"checks/test_backend.py"
+    system Formula["python@3.14"].opt_bin/"python3.14", pkgshare/"checks/test_recovery.py"
+    system "/usr/bin/codesign", "--verify", "--deep", "--strict", libexec/"Gemini Patcher.app"
   end
 end
